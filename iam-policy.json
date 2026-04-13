@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3PhotosAndPortfoliosReadWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::portfoliocloud-files/photos/*",
+        "arn:aws:s3:::portfoliocloud-files/portfolios/*"
+      ]
+    },
+    {
+      "Sid": "S3ResumesPrivateReadWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::portfoliocloud-files/resumes/*"
+      ]
+    },
+    {
+      "Sid": "S3BucketLevelRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:HeadBucket",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::portfoliocloud-files",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "photos/*",
+            "resumes/*",
+            "portfolios/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DynamoDBPortfolioTable",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-southeast-2:*:table/PortfolioUsers"
+    }
+  ]
+}

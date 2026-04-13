@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PortfolioCloud — Build & Host Your Resume</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f1eb;
+      --cream: #ede8e0;
+      --gold: #c9a84c;
+      --gold-light: #e8d5a3;
+      --rust: #b85c38;
+      --slate: #4a5568;
+      --white: #ffffff;
+      --shadow: rgba(13,13,13,0.12);
+      --radius: 4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 4rem;
+      background: rgba(245,241,235,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.85rem; font-weight: 500; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--slate);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      background: var(--ink); color: var(--paper) !important;
+      padding: 0.55rem 1.4rem; border-radius: var(--radius);
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 7rem 4rem 4rem;
+      gap: 4rem;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 80% 50%, rgba(201,168,76,0.12) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='1.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-left { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-family: 'DM Mono', monospace; font-size: 0.75rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 0.4rem 0.9rem; border-radius: 2rem;
+      margin-bottom: 1.8rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5vw, 5.5rem);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -0.03em;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    h1 em { font-style: italic; color: var(--gold); }
+    h1 .line2 { display: block; }
+
+    .hero-desc {
+      margin-top: 1.6rem;
+      font-size: 1.1rem; color: var(--slate); line-height: 1.75;
+      max-width: 46ch;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 1rem; align-items: center;
+      margin-top: 2.5rem;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--ink); color: var(--paper);
+      padding: 0.9rem 2rem; border-radius: var(--radius);
+      font-size: 0.95rem; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: all 0.25s; letter-spacing: 0.01em;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-primary:hover { background: var(--gold); color: var(--ink); transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
+    .btn-outline {
+      background: transparent; color: var(--ink);
+      padding: 0.9rem 2rem; border-radius: var(--radius);
+      font-size: 0.95rem; font-weight: 600;
+      text-decoration: none; border: 2px solid rgba(13,13,13,0.2);
+      cursor: pointer; transition: all 0.25s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem; margin-top: 3rem;
+      padding-top: 2rem; border-top: 1px solid rgba(13,13,13,0.1);
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; color: var(--ink);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--slate); margin-top: 0.1rem; letter-spacing: 0.04em; }
+
+    /* ── HERO RIGHT: CARD PREVIEW ── */
+    .hero-right {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; align-items: center;
+      animation: fadeIn 1s 0.3s ease both;
+    }
+    .card-mockup {
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: 0 24px 80px rgba(13,13,13,0.18), 0 4px 16px rgba(13,13,13,0.08);
+      width: 100%; max-width: 400px;
+      overflow: hidden;
+      transform: rotate(1.5deg);
+      transition: transform 0.4s ease;
+    }
+    .card-mockup:hover { transform: rotate(0deg) scale(1.02); }
+    .card-header {
+      background: linear-gradient(135deg, var(--ink) 0%, #2d3748 100%);
+      padding: 2rem;
+      display: flex; align-items: center; gap: 1.2rem;
+    }
+    .card-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700; color: var(--ink);
+      flex-shrink: 0;
+    }
+    .card-name { color: var(--white); font-weight: 600; font-size: 1.1rem; }
+    .card-title { color: var(--gold-light); font-size: 0.82rem; margin-top: 0.2rem; }
+    .card-body { padding: 1.5rem; }
+    .card-section-label {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.6rem;
+    }
+    .card-skill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .card-skill {
+      background: var(--cream); color: var(--slate);
+      font-size: 0.72rem; font-weight: 500;
+      padding: 0.25rem 0.65rem; border-radius: 2rem;
+    }
+    .card-exp { display: flex; gap: 0.8rem; margin-bottom: 0.8rem; align-items: flex-start; }
+    .card-exp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-top: 4px; flex-shrink: 0; }
+    .card-exp-company { font-weight: 600; font-size: 0.82rem; }
+    .card-exp-role { font-size: 0.75rem; color: var(--slate); margin-top: 1px; }
+    .card-s3-badge {
+      margin-top: 1rem; padding: 0.6rem 0.8rem;
+      background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.2);
+      border-radius: var(--radius); display: flex; align-items: center; gap: 0.6rem;
+    }
+    .s3-icon { font-size: 1.1rem; }
+    .card-s3-text { font-size: 0.72rem; color: var(--slate); }
+    .card-s3-text strong { color: var(--ink); font-weight: 600; }
+
+    /* floating labels */
+    .float-label {
+      position: absolute;
+      background: var(--white);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      box-shadow: 0 8px 24px rgba(13,13,13,0.14);
+      font-size: 0.75rem; font-weight: 600;
+      display: flex; align-items: center; gap: 0.5rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    .float-label.ec2 { top: 10%; right: -5%; animation-delay: 0s; }
+    .float-label.s3  { bottom: 15%; left: -8%; animation-delay: 1.5s; }
+    .float-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .float-dot.green { background: #48bb78; box-shadow: 0 0 0 3px rgba(72,187,120,0.2); }
+    .float-dot.blue  { background: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.2); }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    /* ── HOW IT WORKS ── */
+    .section { padding: 6rem 4rem; }
+    .section-label {
+      font-family: 'DM Mono', monospace; font-size: 0.75rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.8rem;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 900; line-height: 1.1; letter-spacing: -0.02em;
+    }
+    .section-sub { color: var(--slate); margin-top: 0.8rem; font-size: 1.05rem; line-height: 1.7; max-width: 52ch; }
+
+    /* ── ARCHITECTURE SECTION ── */
+    .arch-section { background: var(--ink); color: var(--paper); padding: 6rem 4rem; }
+    .arch-section .section-label { color: var(--gold); }
+    .arch-section h2 { color: var(--paper); }
+    .arch-section .section-sub { color: rgba(245,241,235,0.65); }
+
+    .arch-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; margin-top: 4rem; align-items: start;
+    }
+    .arch-diagram {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    .arch-diagram-title {
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(201,168,76,0.7); margin-bottom: 1.5rem;
+    }
+    .arch-flow {
+      display: flex; flex-direction: column; gap: 0; align-items: stretch;
+    }
+    .arch-box {
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 8px; padding: 1rem 1.2rem;
+      background: rgba(255,255,255,0.03);
+      position: relative;
+    }
+    .arch-box-icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .arch-box-name { font-weight: 600; font-size: 0.9rem; color: var(--paper); }
+    .arch-box-sub { font-size: 0.75rem; color: rgba(245,241,235,0.5); margin-top: 0.15rem; }
+    .arch-box.highlight { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.5); }
+    .arch-box.highlight2 { background: rgba(66,153,225,0.08); border-color: rgba(66,153,225,0.3); }
+    .arch-arrow {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.4rem 0; color: rgba(201,168,76,0.5); font-size: 0.85rem;
+      letter-spacing: 0.05em; font-family: 'DM Mono', monospace; font-size: 0.65rem;
+    }
+
+    .arch-steps { display: flex; flex-direction: column; gap: 1.8rem; }
+    .arch-step { display: flex; gap: 1.2rem; align-items: flex-start; }
+    .arch-step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; color: var(--gold);
+      line-height: 1; flex-shrink: 0; width: 2rem; text-align: center;
+    }
+    .arch-step-title { font-weight: 600; font-size: 0.95rem; color: var(--paper); margin-bottom: 0.3rem; }
+    .arch-step-desc { font-size: 0.85rem; color: rgba(245,241,235,0.6); line-height: 1.65; }
+
+    /* ── FORM SECTION ── */
+    .form-section {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: start;
+    }
+    .form-wrap { background: var(--white); border-radius: 12px; padding: 2.5rem; box-shadow: 0 8px 40px var(--shadow); }
+    .form-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; margin-bottom: 0.4rem; color: var(--slate); text-transform: uppercase; }
+    input[type=text], input[type=email], textarea, select {
+      width: 100%; padding: 0.75rem 1rem;
+      border: 1.5px solid rgba(13,13,13,0.15); border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink);
+      background: var(--paper); transition: border-color 0.2s;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); background: var(--white); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .file-upload-zone {
+      border: 2px dashed rgba(201,168,76,0.4);
+      border-radius: 8px; padding: 1.5rem; text-align: center;
+      cursor: pointer; transition: all 0.2s;
+      background: rgba(201,168,76,0.03);
+    }
+    .file-upload-zone:hover { border-color: var(--gold); background: rgba(201,168,76,0.07); }
+    .file-upload-zone .upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .file-upload-zone p { font-size: 0.82rem; color: var(--slate); }
+    .file-upload-zone span { font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+    .s3-note {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+      color: var(--gold); background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.2); border-radius: 4px;
+      padding: 0.35rem 0.6rem; margin-top: 0.4rem; display: inline-block;
+    }
+
+    .form-submit {
+      width: 100%; padding: 1rem; margin-top: 0.5rem;
+      background: var(--ink); color: var(--paper);
+      border: none; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.25s; letter-spacing: 0.02em;
+    }
+    .form-submit:hover { background: var(--gold); color: var(--ink); }
+
+    /* success toast */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--ink); color: var(--paper);
+      padding: 1rem 1.5rem; border-radius: 8px;
+      font-size: 0.88rem; font-weight: 500;
+      box-shadow: 0 8px 32px rgba(13,13,13,0.25);
+      display: flex; align-items: center; gap: 0.6rem;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .feature-card {
+      background: var(--white); border-radius: 10px; padding: 1.8rem;
+      border: 1px solid rgba(13,13,13,0.07);
+      transition: all 0.3s; cursor: default;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px var(--shadow); border-color: rgba(201,168,76,0.3); }
+    .feature-icon { font-size: 2rem; margin-bottom: 0.9rem; }
+    .feature-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+    .feature-desc { font-size: 0.85rem; color: var(--slate); line-height: 1.65; }
+    .feature-tag {
+      display: inline-block; margin-top: 0.9rem;
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); background: rgba(201,168,76,0.1);
+      padding: 0.2rem 0.55rem; border-radius: 2rem;
+    }
+
+    /* ── STEPS ── */
+    .steps-section { background: var(--cream); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 2rem; margin-top: 3rem;
+    }
+    .step-card {
+      background: var(--white); border-radius: 10px; padding: 2rem;
+      border-left: 4px solid var(--gold); position: relative;
+    }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem; font-weight: 900;
+      color: rgba(201,168,76,0.15); line-height: 1;
+      position: absolute; top: 1rem; right: 1.5rem;
+    }
+    .step-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .step-desc { font-size: 0.85rem; color: var(--slate); line-height: 1.65; }
+    .step-code {
+      margin-top: 1rem; background: var(--ink); color: var(--gold-light);
+      border-radius: 6px; padding: 0.8rem 1rem;
+      font-family: 'DM Mono', monospace; font-size: 0.72rem; line-height: 1.6;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    .code-comment { color: rgba(201,168,76,0.5); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: rgba(245,241,235,0.6);
+      padding: 3rem 4rem; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1rem;
+      font-size: 0.82rem;
+    }
+    footer strong { color: var(--paper); font-family: 'Playfair Display', serif; }
+    .footer-badges { display: flex; gap: 0.6rem; }
+    .footer-badge {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      padding: 0.3rem 0.7rem; border-radius: 2rem; font-size: 0.7rem;
+      font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+    }
+    .footer-badge.aws { color: var(--gold); border-color: rgba(201,168,76,0.3); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; }
+      .hero-right { display: none; }
+      .section { padding: 4rem 1.5rem; }
+      .arch-section { padding: 4rem 1.5rem; }
+      .arch-grid { grid-template-columns: 1fr; }
+      .form-section { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      footer { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Portfolio<span>Cloud</span></a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">Architecture</a></li>
+    <li><a href="#builder">Builder</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+    <li><a href="#builder" class="nav-cta">Build Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Powered by AWS EC2 &amp; S3</div>
+    <h1>
+      Your Resume,<br>
+      <em>Hosted</em> <span class="line2">on the Cloud.</span>
+    </h1>
+    <p class="hero-desc">
+      Build a beautiful portfolio resume, upload your photo and PDF to <strong>Amazon S3</strong>, and serve it live from an <strong>EC2 instance</strong> — a real-world cloud deployment, start to finish.
+    </p>
+    <div class="hero-actions">
+      <a href="#builder" class="btn-primary">
+        ✦ Build Your Resume
+      </a>
+      <a href="#how-it-works" class="btn-outline">See Architecture</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">EC2</div>
+        <div class="stat-label">Hosts the App Server</div>
+      </div>
+      <div>
+        <div class="stat-num">S3</div>
+        <div class="stat-label">Stores Files &amp; Assets</div>
+      </div>
+      <div>
+        <div class="stat-num">IAM</div>
+        <div class="stat-label">Secures Access</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div style="position:relative; width:100%; max-width:460px;">
+      <!-- Floating labels -->
+      <div class="float-label ec2">
+        <span class="float-dot green"></span>
+        EC2 t3.micro · Running
+      </div>
+      <div class="float-label s3">
+        <span class="float-dot blue"></span>
+        S3 · 2 files uploaded
+      </div>
+
+      <!-- Card mockup -->
+      <div class="card-mockup">
+        <div class="card-header">
+          <div class="card-avatar">AK</div>
+          <div>
+            <div class="card-name">Arjun Kumar</div>
+            <div class="card-title">Senior Full-Stack Engineer</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-section-label">Skills</div>
+          <div class="card-skill-row">
+            <span class="card-skill">React</span>
+            <span class="card-skill">Node.js</span>
+            <span class="card-skill">AWS</span>
+            <span class="card-skill">Python</span>
+            <span class="card-skill">Docker</span>
+          </div>
+          <div class="card-section-label">Experience</div>
+          <div class="card-exp">
+            <div class="card-exp-dot"></div>
+            <div>
+              <div class="card-exp-company">Amazon Web Services</div>
+              <div class="card-exp-role">Solutions Architect · 2022–Present</div>
+            </div>
+          </div>
+          <div class="card-exp">
+            <div class="card-exp-dot"></div>
+            <div>
+              <div class="card-exp-company">Infosys</div>
+              <div class="card-exp-role">Backend Developer · 2019–2022</div>
+            </div>
+          </div>
+          <div class="card-s3-badge">
+            <span class="s3-icon">🗄️</span>
+            <div class="card-s3-text">
+              <strong>Resume PDF &amp; Photo</strong> stored on Amazon S3 · Public CDN URL
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS / ARCHITECTURE -->
+<section class="arch-section" id="how-it-works">
+  <div class="section-label">Architecture</div>
+  <h2>How EC2 &amp; S3 Work Together</h2>
+  <p class="section-sub">A real-world AWS deployment pattern used by thousands of production applications.</p>
+
+  <div class="arch-grid">
+    <div>
+      <div class="arch-diagram">
+        <div class="arch-diagram-title">Request Flow Diagram</div>
+        <div class="arch-flow">
+          <div class="arch-box">
+            <div class="arch-box-icon">🌐</div>
+            <div class="arch-box-name">User's Browser</div>
+            <div class="arch-box-sub">Visits your EC2 public IP or domain</div>
+          </div>
+          <div class="arch-arrow">↓ HTTP Request</div>
+          <div class="arch-box highlight">
+            <div class="arch-box-icon">🖥️</div>
+            <div class="arch-box-name">EC2 Instance (t3.micro)</div>
+            <div class="arch-box-sub">Node.js + Express · Ubuntu 22.04 · Port 80</div>
+          </div>
+          <div class="arch-arrow">↓ AWS SDK → GetObject / PutObject</div>
+          <div class="arch-box highlight2">
+            <div class="arch-box-icon">🗄️</div>
+            <div class="arch-box-name">Amazon S3 Bucket</div>
+            <div class="arch-box-sub">Stores profile photos, resume PDFs, static assets</div>
+          </div>
+          <div class="arch-arrow">↓ Pre-signed URL or Public CDN URL</div>
+          <div class="arch-box">
+            <div class="arch-box-icon">📄</div>
+            <div class="arch-box-name">Resume Page Rendered</div>
+            <div class="arch-box-sub">HTML served from EC2, media loaded from S3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-steps">
+      <div class="arch-step">
+        <div class="arch-step-num">1</div>
+        <div>
+          <div class="arch-step-title">EC2 Hosts the Web Server</div>
+          <div class="arch-step-desc">A Node.js Express server runs on an EC2 t3.micro instance. It serves the resume HTML, handles form submissions, and talks to S3 using the AWS SDK. EC2 gives you full OS-level control — install anything you need.</div>
+        </div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-step-num">2</div>
+        <div>
+          <div class="arch-step-title">S3 Stores Files &amp; Assets</div>
+          <div class="arch-step-desc">When a user uploads a profile photo or resume PDF, EC2 pushes it to an S3 bucket via the AWS SDK (PutObject). S3 returns a permanent URL that's embedded in the portfolio page. S3 is infinitely scalable and costs fractions of a cent per MB.</div>
+        </div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-step-num">3</div>
+        <div>
+          <div class="arch-step-title">IAM Role Connects Them Securely</div>
+          <div class="arch-step-desc">Your EC2 instance is given an IAM Role with S3 permissions — no hardcoded credentials needed. This is the production best practice. The role lets EC2 call S3 APIs securely without exposing access keys.</div>
+        </div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-step-num">4</div>
+        <div>
+          <div class="arch-step-title">Security Groups Control Traffic</div>
+          <div class="arch-step-desc">An EC2 Security Group allows inbound HTTP (port 80) and SSH (port 22). Your S3 bucket policy can be set to allow public read for portfolio assets, or use pre-signed URLs for private access.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="section-label">Features</div>
+  <h2>What This App Demonstrates</h2>
+  <p class="section-sub">Each feature maps directly to an AWS service — this isn't just a static page.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🖥️</div>
+      <div class="feature-title">Dynamic Server-Side Rendering</div>
+      <div class="feature-desc">Node.js on EC2 renders personalized resume HTML for each user. Demonstrates EC2 as a real compute resource, not just a static host.</div>
+      <span class="feature-tag">EC2 · Compute</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗄️</div>
+      <div class="feature-title">File Upload to S3</div>
+      <div class="feature-desc">Profile photos and PDF resumes are uploaded from EC2 to S3 using the AWS SDK. Shows PutObject API, bucket policies, and public URL generation.</div>
+      <span class="feature-tag">S3 · Object Storage</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <div class="feature-title">IAM Role-Based Auth</div>
+      <div class="feature-desc">No hardcoded credentials. EC2 uses an attached IAM Role to authenticate with S3 — the secure, production-grade way to connect AWS services.</div>
+      <span class="feature-tag">IAM · Security</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <div class="feature-title">Public URL Portfolio Page</div>
+      <div class="feature-desc">Each resume gets a unique URL served from EC2. Images and PDFs are delivered directly from the S3 bucket — fast, scalable, and cheap.</div>
+      <span class="feature-tag">EC2 · S3 · URL</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <div class="feature-title">PM2 Process Manager</div>
+      <div class="feature-desc">The Node.js app runs under PM2 on EC2 — auto-restarts on crash, starts on boot. This is how production Node apps run on EC2 in the real world.</div>
+      <span class="feature-tag">EC2 · PM2 · Node</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <div class="feature-title">Free Tier Eligible</div>
+      <div class="feature-desc">Uses EC2 t3.micro (free tier: 750 hrs/month) and S3 (free tier: 5 GB). This entire project can run for free within AWS Free Tier limits.</div>
+      <span class="feature-tag">Free Tier · Cost</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     EXTRA CSS for new sections — appended before </style> via JS
+     (injected inline here instead to keep single-file structure)
+     ══════════════════════════════════════════════════════════════ -->
+<style>
+  /* ── Progress bar ── */
+  .progress-bar-wrap { height:3px; background:rgba(201,168,76,0.15); border-radius:2px; margin:1.2rem 0 1.5rem; }
+  .progress-bar { height:100%; background:var(--gold); border-radius:2px; transition:width 0.4s ease; }
+
+  /* ── Step tabs ── */
+  .step-tabs { display:flex; gap:0; margin-bottom:2rem; border-bottom:2px solid rgba(13,13,13,0.08); }
+  .step-tab { flex:1; padding:0.7rem 0; text-align:center; font-size:0.75rem; font-weight:600;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--slate); cursor:pointer;
+    border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s; }
+  .step-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .form-step { display:none; }
+  .form-step.active { display:block; }
+
+  /* ── AI button ── */
+  .ai-btn { display:inline-flex; align-items:center; gap:0.4rem; margin-top:0.5rem;
+    font-size:0.75rem; font-weight:600; color:var(--gold); background:rgba(201,168,76,0.1);
+    border:1px solid rgba(201,168,76,0.3); padding:0.35rem 0.8rem; border-radius:2rem;
+    cursor:pointer; transition:all 0.2s; letter-spacing:0.03em; }
+  .ai-btn:hover { background:rgba(201,168,76,0.2); }
+  .ai-btn.loading { opacity:0.6; pointer-events:none; }
+
+  /* ── Upload progress ── */
+  .upload-status { display:none; margin-top:1rem; padding:1rem 1.2rem;
+    background:rgba(201,168,76,0.06); border:1px solid rgba(201,168,76,0.2);
+    border-radius:8px; font-size:0.83rem; }
+  .upload-status.show { display:block; }
+  .upload-status-row { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem; }
+  .upload-status-row:last-child { margin-bottom:0; }
+  .status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .status-dot.pending  { background:rgba(13,13,13,0.2); }
+  .status-dot.running  { background:#ecc94b; animation:pulse 1s infinite; }
+  .status-dot.done     { background:#48bb78; }
+  .status-dot.error    { background:#fc8181; }
+
+  /* ── Success card ── */
+  .success-panel { display:none; background:var(--white); border-radius:12px;
+    padding:2.5rem; box-shadow:0 8px 40px var(--shadow); text-align:center; }
+  .success-panel.show { display:block; }
+  .success-icon { font-size:3rem; margin-bottom:1rem; }
+  .success-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; margin-bottom:0.5rem; }
+  .success-sub { color:var(--slate); font-size:0.88rem; margin-bottom:1.5rem; line-height:1.7; }
+  .success-links { display:flex; flex-direction:column; gap:0.7rem; }
+  .success-link { display:flex; align-items:center; justify-content:space-between;
+    padding:0.8rem 1.1rem; background:var(--paper); border-radius:6px;
+    font-size:0.83rem; font-weight:600; text-decoration:none; color:var(--ink);
+    border:1px solid rgba(13,13,13,0.08); transition:all 0.2s; }
+  .success-link:hover { border-color:var(--gold); background:rgba(201,168,76,0.06); }
+  .success-link span { color:var(--slate); font-weight:400; font-size:0.78rem; font-family:'DM Mono',monospace; }
+  .new-portfolio-btn { margin-top:1.2rem; width:100%; padding:0.85rem;
+    background:transparent; color:var(--slate); border:1.5px solid rgba(13,13,13,0.15);
+    border-radius:4px; font-family:'DM Sans',sans-serif; font-size:0.85rem;
+    cursor:pointer; transition:all 0.2s; }
+  .new-portfolio-btn:hover { border-color:var(--ink); color:var(--ink); }
+
+  /* ── Lookup section ── */
+  .lookup-section { background:var(--ink); padding:6rem 4rem; }
+  .lookup-section .section-label { color:var(--gold); }
+  .lookup-section h2 { color:var(--paper); }
+  .lookup-section .section-sub { color:rgba(245,241,235,0.6); }
+  .lookup-box { display:flex; gap:0.8rem; margin-top:2rem; max-width:540px; }
+  .lookup-input { flex:1; padding:0.85rem 1.1rem; border-radius:4px; border:none;
+    font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--ink);
+    background:rgba(255,255,255,0.08); color:var(--paper);
+    border:1.5px solid rgba(201,168,76,0.25); outline:none; transition:border-color 0.2s; }
+  .lookup-input::placeholder { color:rgba(245,241,235,0.35); }
+  .lookup-input:focus { border-color:var(--gold); background:rgba(255,255,255,0.1); }
+  .lookup-btn { padding:0.85rem 1.5rem; background:var(--gold); color:var(--ink);
+    border:none; border-radius:4px; font-family:'DM Sans',sans-serif;
+    font-size:0.88rem; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .lookup-btn:hover { background:var(--gold-light); }
+  .lookup-result { margin-top:2rem; display:none; }
+  .lookup-result.show { display:block; }
+  .lookup-card { background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.2);
+    border-radius:10px; padding:1.8rem; }
+  .lookup-card-header { display:flex; gap:1.2rem; align-items:center; margin-bottom:1.4rem; }
+  .lookup-avatar { width:56px; height:56px; border-radius:50%; border:2px solid var(--gold);
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700;
+    color:var(--ink); flex-shrink:0; overflow:hidden; }
+  .lookup-name { color:var(--paper); font-weight:700; font-size:1.1rem; }
+  .lookup-title { color:var(--gold-light); font-size:0.82rem; margin-top:0.2rem; }
+  .lookup-meta { display:flex; gap:1rem; flex-wrap:wrap; }
+  .lookup-pill { font-size:0.72rem; font-family:'DM Mono',monospace; letter-spacing:0.06em;
+    padding:0.25rem 0.7rem; border-radius:2rem;
+    background:rgba(201,168,76,0.12); border:1px solid rgba(201,168,76,0.25); color:var(--gold); }
+  .lookup-skills { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:1rem; }
+  .lookup-skill { background:rgba(255,255,255,0.07); color:rgba(245,241,235,0.8);
+    font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:2rem; }
+  .lookup-actions { display:flex; gap:0.8rem; margin-top:1.4rem; flex-wrap:wrap; }
+  .lookup-action { padding:0.6rem 1.1rem; border-radius:4px; font-size:0.8rem; font-weight:600;
+    cursor:pointer; text-decoration:none; transition:all 0.2s; display:inline-block; }
+  .lookup-action.primary { background:var(--gold); color:var(--ink); border:none; }
+  .lookup-action.primary:hover { background:var(--gold-light); }
+  .lookup-action.outline { background:transparent; color:var(--paper);
+    border:1.5px solid rgba(255,255,255,0.2); }
+  .lookup-action.outline:hover { border-color:var(--gold); color:var(--gold); }
+  .lookup-error { color:#fc8181; font-size:0.85rem; margin-top:1rem; display:none; }
+  .lookup-error.show { display:block; }
+
+  /* ── Status dashboard ── */
+  .status-section { padding:6rem 4rem; background:var(--cream); }
+  .status-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; }
+  .status-card { background:var(--white); border-radius:10px; padding:1.6rem;
+    border:1px solid rgba(13,13,13,0.07); position:relative; }
+  .status-card-icon { font-size:1.8rem; margin-bottom:0.8rem; }
+  .status-card-name { font-weight:700; font-size:0.95rem; margin-bottom:0.3rem; }
+  .status-card-sub { font-size:0.78rem; color:var(--slate); margin-bottom:1rem; }
+  .status-badge { display:inline-flex; align-items:center; gap:0.4rem;
+    font-size:0.72rem; font-weight:600; font-family:'DM Mono',monospace;
+    padding:0.3rem 0.7rem; border-radius:2rem; letter-spacing:0.04em; }
+  .status-badge.ok      { background:rgba(72,187,120,0.12); color:#276749; border:1px solid rgba(72,187,120,0.3); }
+  .status-badge.error   { background:rgba(252,129,129,0.12); color:#c53030; border:1px solid rgba(252,129,129,0.3); }
+  .status-badge.loading { background:rgba(236,201,75,0.12);  color:#744210; border:1px solid rgba(236,201,75,0.3); }
+  .status-badge-dot { width:6px; height:6px; border-radius:50%; }
+  .status-badge.ok      .status-badge-dot { background:#48bb78; }
+  .status-badge.error   .status-badge-dot { background:#fc8181; }
+  .status-badge.loading .status-badge-dot { background:#ecc94b; animation:pulse 1s infinite; }
+  .status-refresh { margin-top:2rem; font-size:0.78rem; color:var(--slate);
+    font-family:'DM Mono',monospace; display:flex; align-items:center; gap:0.6rem; }
+  .status-refresh-btn { background:none; border:1px solid rgba(13,13,13,0.15);
+    border-radius:4px; padding:0.3rem 0.8rem; font-size:0.75rem; cursor:pointer;
+    font-family:'DM Mono',monospace; transition:all 0.2s; }
+  .status-refresh-btn:hover { border-color:var(--gold); color:var(--gold); }
+  .status-uptime { font-size:0.75rem; color:var(--slate); margin-top:0.5rem;
+    font-family:'DM Mono',monospace; }
+
+  /* ── View counter badge on portfolio cards ── */
+  .view-badge { display:inline-flex; align-items:center; gap:0.35rem;
+    font-size:0.72rem; color:var(--slate); font-family:'DM Mono',monospace; }
+
+  @media(max-width:900px){
+    .lookup-section { padding:4rem 1.5rem; }
+    .status-section { padding:4rem 1.5rem; }
+    .status-grid { grid-template-columns:1fr; }
+    .lookup-box { flex-direction:column; }
+  }
+</style>
+
+<!-- BUILDER FORM -->
+<section class="section" id="builder">
+  <div class="section-label">Resume Builder</div>
+  <h2>Build Your Portfolio</h2>
+  <p class="section-sub">Fill in your details — your files go to <strong>S3</strong>, metadata to <strong>DynamoDB</strong>, served live from <strong>EC2</strong>.</p>
+
+  <div style="margin-top:3rem" class="form-section">
+    <!-- Left: Form -->
+    <div>
+      <!-- Multi-step tabs -->
+      <div class="step-tabs">
+        <div class="step-tab active" id="tab-1" onclick="goStep(1)">① Info</div>
+        <div class="step-tab" id="tab-2" onclick="goStep(2)">② Files</div>
+        <div class="step-tab" id="tab-3" onclick="goStep(3)">③ Review</div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="form-progress" style="width:33%"></div></div>
+
+      <!-- FORM WRAP -->
+      <div class="form-wrap" id="form-wrap">
+
+        <!-- Step 1: Info -->
+        <div class="form-step active" id="step-1">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="f-name" placeholder="Zeeshan Khan" />
+            </div>
+            <div class="form-group">
+              <label>Job Title</label>
+              <input type="text" id="f-title" placeholder="Cloud Engineer" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="f-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Skills <span style="font-weight:400;color:var(--slate)">(comma-separated)</span></label>
+            <input type="text" id="f-skills" placeholder="AWS, Node.js, DynamoDB, Docker" />
+          </div>
+          <div class="form-group">
+            <label>Professional Summary</label>
+            <textarea id="f-summary" placeholder="Write a 2–3 sentence summary..."></textarea>
+            <!-- AI Bio Generator button -->
+            <button class="ai-btn" id="ai-btn" onclick="generateBio()">
+              ✦ Generate with AI
+            </button>
+            <div style="font-size:0.7rem;color:var(--slate);margin-top:0.3rem">
+              Fills in a professional summary based on your name, title &amp; skills.
+            </div>
+          </div>
+          <button class="form-submit" onclick="goStep(2)">Next: Upload Files →</button>
+        </div>
+
+        <!-- Step 2: Files -->
+        <div class="form-step" id="step-2">
+          <div class="form-group">
+            <label>Profile Photo</label>
+            <div class="file-upload-zone" onclick="document.getElementById('photo-input').click()">
+              <div class="upload-icon">📸</div>
+              <p>Click to upload your photo</p>
+              <span id="photo-name">JPG, PNG, WebP · max 10MB</span>
+            </div>
+            <input type="file" id="photo-input" accept="image/*" style="display:none"
+              onchange="handleFile(this,'photo-name','📸 ')"/>
+            <span class="s3-note">☁ S3 → photos/ folder · public-read ACL</span>
+          </div>
+          <div class="form-group">
+            <label>Resume PDF</label>
+            <div class="file-upload-zone" onclick="document.getElementById('pdf-input').click()">
+              <div class="upload-icon">📄</div>
+              <p>Click to upload your resume</p>
+              <span id="pdf-name">PDF · max 10MB</span>
+            </div>
+            <input type="file" id="pdf-input" accept=".pdf" style="display:none"
+              onchange="handleFile(this,'pdf-name','📄 ')"/>
+            <span class="s3-note">☁ S3 → resumes/ folder · <strong>private</strong> · pre-signed URL only</span>
+          </div>
+          <div style="display:flex;gap:0.8rem;margin-top:0.5rem">
+            <button class="form-submit" style="background:transparent;color:var(--ink);border:1.5px solid rgba(13,13,13,0.2);flex:0 0 auto;width:auto;padding:1rem 1.4rem;" onclick="goStep(1)">← Back</button>
+            <button class="form-submit" style="flex:1" onclick="goStep(3)">Next: Review →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Review + Submit -->
+        <div class="form-step" id="step-3">
+          <div style="font-size:0.85rem;color:var(--slate);line-height:1.8;margin-bottom:1.5rem">
+            <strong style="color:var(--ink);display:block;margin-bottom:0.7rem;font-size:0.95rem">Review before submitting</strong>
+            <div id="review-summary" style="background:var(--paper);padding:1rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:2"></div>
+          </div>
+
+          <!-- Upload status log -->
+          <div class="upload-status" id="upload-status">
+            <div class="upload-status-row"><div class="status-dot pending" id="dot-upload"></div><span id="txt-upload">Uploading files to S3...</span></div>
+            <div class="upload-status-row"><div class="status-dot pending" id="dot-dynamo"></div><span id="txt-dynamo">Saving metadata to DynamoDB...</span></div>
+            <div class="upload-status-row"><div class="status-dot pending" id="dot-html"></div><span id="txt-html">Generating portfolio HTML...</span></div>
+          </div>
+
+          <div style="display:flex;gap:0.8rem;margin-top:0.5rem">
+            <button class="form-submit" style="background:transparent;color:var(--ink);border:1.5px solid rgba(13,13,13,0.2);flex:0 0 auto;width:auto;padding:1rem 1.4rem;" onclick="goStep(2)">← Back</button>
+            <button class="form-submit" id="submit-btn" style="flex:1" onclick="handleSubmit()">🚀 Create My Portfolio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success panel (replaces form on success) -->
+      <div class="success-panel" id="success-panel">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">Portfolio Created!</div>
+        <div class="success-sub" id="success-sub">Your portfolio is live. Files are stored in S3, metadata in DynamoDB.</div>
+        <div class="success-links" id="success-links"></div>
+        <button class="new-portfolio-btn" onclick="resetForm()">← Build another portfolio</button>
+      </div>
+    </div>
+
+    <!-- Right: Live Preview -->
+    <div>
+      <div class="section-label">Live Preview</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;">Your Portfolio Card</h3>
+      <p style="color:var(--slate);font-size:0.85rem;margin-bottom:1.5rem;">Updates as you type.</p>
+
+      <div class="card-mockup" style="transform:none;max-width:100%">
+        <div class="card-header">
+          <div class="card-avatar" id="preview-initials">?</div>
+          <div>
+            <div class="card-name" id="preview-name" style="color:var(--white)">Your Name</div>
+            <div class="card-title" id="preview-title">Your Title</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-section-label">Summary</div>
+          <p style="font-size:0.82rem;color:var(--slate);line-height:1.6;margin-bottom:1rem" id="preview-summary">Your professional summary will appear here.</p>
+          <div class="card-section-label">Skills</div>
+          <div class="card-skill-row" id="preview-skills"><span class="card-skill">—</span></div>
+          <div class="card-section-label" style="margin-top:0.8rem">Contact</div>
+          <p style="font-size:0.8rem;color:var(--slate)" id="preview-email">—</p>
+          <div class="card-s3-badge" style="margin-top:1rem">
+            <span class="s3-icon">☁️</span>
+            <div class="card-s3-text" id="preview-files">Photo → S3 <strong>public</strong> · Resume → S3 <strong>private</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;padding:1.2rem;background:var(--cream);border-radius:8px;">
+        <div class="section-label" style="margin-bottom:0.5rem">Endpoint (after deploy)</div>
+        <code style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--slate);word-break:break-all">
+          http://&lt;ec2-ip&gt;/portfolio/<span id="preview-slug">your-name</span>
+        </code>
+      </div>
+
+      <!-- Cloud services used badge -->
+      <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.4rem">
+        <span class="s3-note">🖥️ EC2 · Node.js</span>
+        <span class="s3-note">🗄️ S3 · PutObject</span>
+        <span class="s3-note">📦 DynamoDB · PutItem</span>
+        <span class="s3-note">🔐 Pre-signed URL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     PORTFOLIO LOOKUP (DynamoDB read)
+     ══════════════════════════════════ -->
+<section class="lookup-section" id="lookup">
+  <div class="section-label">Portfolio Explorer</div>
+  <h2>Look Up Any Portfolio</h2>
+  <p class="section-sub">Enter a portfolio slug to fetch its metadata live from DynamoDB via the EC2 API.</p>
+
+  <div class="lookup-box">
+    <input class="lookup-input" id="lookup-slug" placeholder="e.g. zeeshan-khan-a1b2c3"
+      onkeydown="if(event.key==='Enter') lookupPortfolio()" />
+    <button class="lookup-btn" onclick="lookupPortfolio()">Look Up →</button>
+  </div>
+
+  <div class="lookup-error" id="lookup-error"></div>
+  <div class="lookup-result" id="lookup-result"></div>
+</section>
+
+<!-- ══════════════════════════════════
+     SYSTEM STATUS DASHBOARD
+     ══════════════════════════════════ -->
+<section class="status-section" id="health">
+  <div class="section-label">Cloud Status</div>
+  <h2>Live System Dashboard</h2>
+  <p class="section-sub">Real-time health of EC2, S3, and DynamoDB — powered by <code style="font-family:'DM Mono',monospace;font-size:0.88em">/health/deep</code>.</p>
+
+  <div class="status-grid">
+    <div class="status-card">
+      <div class="status-card-icon">🖥️</div>
+      <div class="status-card-name">EC2 Instance</div>
+      <div class="status-card-sub">Node.js Express server · Port 80</div>
+      <div class="status-badge loading" id="badge-ec2"><div class="status-badge-dot"></div><span id="label-ec2">Checking…</span></div>
+      <div class="status-uptime" id="uptime-ec2"></div>
+    </div>
+    <div class="status-card">
+      <div class="status-card-icon">🗄️</div>
+      <div class="status-card-name">Amazon S3</div>
+      <div class="status-card-sub">portfoliocloud-files · ap-southeast-2</div>
+      <div class="status-badge loading" id="badge-s3"><div class="status-badge-dot"></div><span id="label-s3">Checking…</span></div>
+    </div>
+    <div class="status-card">
+      <div class="status-card-icon">📦</div>
+      <div class="status-card-name">DynamoDB</div>
+      <div class="status-card-sub">PortfolioUsers · On-Demand</div>
+      <div class="status-badge loading" id="badge-dynamo"><div class="status-badge-dot"></div><span id="label-dynamo">Checking…</span></div>
+    </div>
+  </div>
+
+  <div class="status-refresh">
+    <span id="last-checked">Checking now…</span>
+    <button class="status-refresh-btn" onclick="checkHealth()">↺ Refresh</button>
+  </div>
+</section>
+
+<!-- DEPLOY STEPS -->
+<section class="section steps-section" id="deploy">
+  <div class="section-label">Deployment Guide</div>
+  <h2>Deploy on AWS — Step by Step</h2>
+  <p class="section-sub">From zero to live URL in under 30 minutes using the AWS Free Tier.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Create DynamoDB Table</div>
+      <div class="step-desc">Go to DynamoDB → Create table. Name: <code>PortfolioUsers</code>. Partition key: <code>slug</code> (String). Billing: On-demand.</div>
+      <div class="step-code"><span class="code-comment"># Or run the setup script:</span>
+AWS_REGION=ap-southeast-2 \
+  node scripts/createDynamoTable.js</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Create S3 Bucket + IAM Role</div>
+      <div class="step-desc">Create bucket <code>portfoliocloud-files</code>. Create IAM Role with the policy in <code>iam-policy.json</code>. Attach role to your EC2 instance.</div>
+      <div class="step-code"><span class="code-comment"># Verify EC2 has S3 access:</span>
+aws s3 ls s3://portfoliocloud-files
+<span class="code-comment"># Verify DynamoDB access:</span>
+aws dynamodb describe-table \
+  --table-name PortfolioUsers</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Deploy Node.js App</div>
+      <div class="step-desc">Upload the project to EC2. Set environment variables. Start with PM2 in cluster mode for multi-core usage.</div>
+      <div class="step-code"><span class="code-comment"># Copy files to EC2</span>
+scp -i key.pem -r ./portfoliocloud \
+  ubuntu@3.26.39.92:~/
+cd ~/portfoliocloud && npm install
+<span class="code-comment"># Single instance — cluster breaks in-memory rate limiting</span>
+pm2 start server.js --name portfoliocloud</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Verify Everything Works</div>
+      <div class="step-desc">Run the health check endpoints. Then do a test upload. Check DynamoDB console and S3 console to confirm data is flowing.</div>
+      <div class="step-code"><span class="code-comment"># Health + deep check</span>
+curl http://localhost/health
+curl http://localhost/health/deep
+<span class="code-comment"># Test upload (port 80)</span>
+curl -X POST http://localhost/api/upload \
+  -F "name=Test User" \
+  -F "title=Engineer"</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <strong>PortfolioCloud</strong><br>
+    EC2 + S3 + DynamoDB · Production-grade cloud architecture.
+  </div>
+  <div class="footer-badges">
+    <span class="footer-badge aws">AWS EC2</span>
+    <span class="footer-badge aws">Amazon S3</span>
+    <span class="footer-badge aws">DynamoDB</span>
+    <span class="footer-badge aws">IAM Roles</span>
+    <span class="footer-badge">Node.js v2</span>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// PortfolioCloud v2 — Frontend JavaScript
+// Features:
+//   1. Multi-step form with live preview
+//   2. Real POST /api/upload with FormData
+//   3. AI Bio Generator (POST /api/ai-bio)
+//   4. Portfolio Lookup (GET /api/portfolio/:slug)
+//   5. System Status Dashboard (GET /health/deep)
+// ═══════════════════════════════════════════════════════════════
+
+// ── Helpers ──────────────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function toast(msg, duration=4000) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+function getInitials(name) {
+  return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || '?';
+}
+function slugify(name) {
+  return name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'') || 'your-name';
+}
+// generateUUID — RFC 4122 v4 compatible, no crypto.randomUUID() needed.
+// crypto.randomUUID() is only available in secure contexts (HTTPS).
+// Since this app runs on HTTP (port 80), use this Math.random()-based version.
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+// ── Live Preview Bindings ─────────────────────────────────────
+function bind(id, fn) {
+  const el = $(id);
+  if (el) el.addEventListener('input', fn);
+}
+bind('f-name', e => {
+  const v = e.target.value;
+  $('preview-name').textContent = v || 'Your Name';
+  $('preview-initials').textContent = getInitials(v) || '?';
+  $('preview-slug').textContent = slugify(v);
+});
+bind('f-title', e => { $('preview-title').textContent = e.target.value || 'Your Title'; });
+bind('f-email', e => { $('preview-email').textContent = e.target.value || '—'; });
+bind('f-summary', e => { $('preview-summary').textContent = e.target.value || 'Your professional summary will appear here.'; });
+bind('f-skills', e => {
+  const skills = e.target.value.split(',').map(s=>s.trim()).filter(Boolean);
+  const c = $('preview-skills');
+  c.innerHTML = skills.length
+    ? skills.map(s=>`<span class="card-skill">${s}</span>`).join('')
+    : '<span class="card-skill">—</span>';
+});
+
+// ── File handler ──────────────────────────────────────────────
+function handleFile(input, spanId, prefix) {
+  if (input.files[0]) {
+    $(spanId).textContent = prefix + input.files[0].name;
+    const p = $('photo-input').files[0];
+    const d = $('pdf-input').files[0];
+    const parts = [];
+    if (p) parts.push('📸 ' + p.name + ' → S3 public');
+    if (d) parts.push('📄 ' + d.name + ' → S3 private');
+    if (parts.length) {
+      $('preview-files').innerHTML = parts.join('<br>');
+    }
+  }
+}
+
+// ── Multi-step form ───────────────────────────────────────────
+let currentStep = 1;
+function goStep(n) {
+  // Validate step 1 before moving forward
+  if (n > 1 && !$('f-name').value.trim()) {
+    $('f-name').focus();
+    $('f-name').style.borderColor = 'var(--rust)';
+    setTimeout(() => $('f-name').style.borderColor = '', 2000);
+    toast('⚠ Please enter your full name first.');
+    return;
+  }
+  // Update review panel on step 3
+  if (n === 3) updateReview();
+
+  currentStep = n;
+  [1,2,3].forEach(i => {
+    $(`step-${i}`).classList.toggle('active', i === n);
+    $(`tab-${i}`).classList.toggle('active', i === n);
+  });
+  $('form-progress').style.width = (n * 33.3) + '%';
+}
+
+function updateReview() {
+  const name    = $('f-name').value    || '—';
+  const title   = $('f-title').value   || '—';
+  const email   = $('f-email').value   || '—';
+  const skills  = $('f-skills').value  || '—';
+  const summary = $('f-summary').value || '—';
+  const photo   = $('photo-input').files[0]?.name || 'none';
+  const resume  = $('pdf-input').files[0]?.name   || 'none';
+  $('review-summary').innerHTML = [
+    `name    : ${name}`,
+    `title   : ${title}`,
+    `email   : ${email}`,
+    `skills  : ${skills}`,
+    `photo   : ${photo}`,
+    `resume  : ${resume}`,
+    `summary : ${summary.slice(0,60)}${summary.length>60?'…':''}`,
+  ].join('<br>');
+}
+
+// ── AI Bio Generator ─────────────────────────────────────────
+// Calls POST /api/ai-bio — backend calls Claude API and returns
+// a professional summary. Pure cloud feature: EC2 → AI API.
+async function generateBio() {
+  const name   = $('f-name').value.trim();
+  const title  = $('f-title').value.trim();
+  const skills = $('f-skills').value.trim();
+
+  if (!name && !title && !skills) {
+    toast('⚠ Fill in your name, title, or skills first.');
+    return;
+  }
+
+  const btn = $('ai-btn');
+  btn.classList.add('loading');
+  btn.textContent = '⏳ Generating…';
+
+  try {
+    const res = await fetch('/api/ai-bio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, title, skills })
+    });
+    const data = await res.json();
+    if (data.bio) {
+      $('f-summary').value = data.bio;
+      $('preview-summary').textContent = data.bio;
+      toast('✦ AI summary generated!');
+    } else {
+      toast('⚠ Could not generate bio: ' + (data.error || 'unknown error'));
+    }
+  } catch (err) {
+    toast('⚠ AI service unavailable. Write your summary manually.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.textContent = '✦ Generate with AI';
+  }
+}
+
+// ── Main Submit (real API call) ───────────────────────────────
+async function handleSubmit() {
+  const name = $('f-name').value.trim();
+  if (!name) { goStep(1); toast('⚠ Name is required.'); return; }
+
+  // Show status log
+  const statusBox = $('upload-status');
+  statusBox.classList.add('show');
+  $('submit-btn').disabled = true;
+  $('submit-btn').textContent = '⏳ Creating…';
+
+  function setDot(id, state, text) {
+    $(`dot-${id}`).className = `status-dot ${state}`;
+    if (text) $(`txt-${id}`).textContent = text;
+  }
+
+  setDot('upload', 'running', 'Uploading files to S3…');
+
+  try {
+    const fd = new FormData();
+    fd.append('name',    name);
+    fd.append('title',   $('f-title').value.trim());
+    fd.append('email',   $('f-email').value.trim());
+    fd.append('skills',  $('f-skills').value.trim());
+    fd.append('summary', $('f-summary').value.trim());
+
+    const photo  = $('photo-input').files[0];
+    const resume = $('pdf-input').files[0];
+    if (photo)  fd.append('photo',  photo);
+    if (resume) fd.append('resume', resume);
+
+    const res  = await fetch('/api/upload', { method: 'POST', body: fd });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setDot('upload', 'error');
+      setDot('dynamo', 'error');
+      setDot('html',   'error');
+      toast('❌ ' + (data.error || 'Upload failed.'));
+      $('submit-btn').disabled = false;
+      $('submit-btn').textContent = '🚀 Create My Portfolio';
+      return;
+    }
+
+    setDot('upload', 'done', 'Files uploaded to S3 ✓');
+    await delay(300);
+    setDot('dynamo', 'done', 'Metadata saved to DynamoDB ✓');
+    await delay(300);
+    setDot('html',   'done', 'Portfolio HTML generated ✓');
+    await delay(500);
+
+    // Show success panel
+    $('form-wrap').style.display   = 'none';
+    statusBox.classList.remove('show');
+    const sp = $('success-panel');
+    sp.classList.add('show');
+
+    $('success-sub').textContent =
+      `"${data.slug}" is live. Photo in S3 (public), resume in S3 (private, pre-signed), metadata in DynamoDB.`;
+
+    $('success-links').innerHTML = `
+      <a class="success-link" href="${data.portfolioUrl}" target="_blank">
+        🌐 View Portfolio Page <span>/portfolio/${data.slug}</span>
+      </a>
+      <a class="success-link" href="/api/portfolio/${data.slug}" target="_blank">
+        📦 View DynamoDB Record (JSON) <span>/api/portfolio/${data.slug}</span>
+      </a>
+      ${data.s3Urls?.resume ? `<a class="success-link" href="${data.s3Urls.resume}" target="_blank">
+        🔐 Get Resume Pre-signed URL <span>/api/resume/${data.slug}</span>
+      </a>` : ''}
+    `;
+
+    toast('🎉 Portfolio created successfully!', 5000);
+
+  } catch (err) {
+    setDot('upload', 'error');
+    toast('❌ Network error. Is the EC2 server running?');
+    $('submit-btn').disabled = false;
+    $('submit-btn').textContent = '🚀 Create My Portfolio';
+  }
+}
+
+function resetForm() {
+  $('success-panel').classList.remove('show');
+  $('form-wrap').style.display = '';
+  $('upload-status').classList.remove('show');
+  $('submit-btn').disabled = false;
+  $('submit-btn').textContent = '🚀 Create My Portfolio';
+  ['f-name','f-title','f-email','f-skills','f-summary'].forEach(id => { $(id).value=''; });
+  $('photo-input').value = ''; $('pdf-input').value = '';
+  goStep(1);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Portfolio Lookup ──────────────────────────────────────────
+// Calls GET /api/portfolio/:slug — reads from DynamoDB via EC2 API
+async function lookupPortfolio() {
+  const slug = $('lookup-slug').value.trim().toLowerCase();
+  const errEl = $('lookup-error');
+  const resEl = $('lookup-result');
+
+  errEl.classList.remove('show');
+  resEl.classList.remove('show');
+
+  if (!slug) { errEl.textContent = 'Enter a portfolio slug.'; errEl.classList.add('show'); return; }
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
+    errEl.textContent = 'Invalid slug format. Use lowercase letters, numbers, and hyphens only.';
+    errEl.classList.add('show'); return;
+  }
+
+  const btn = document.querySelector('.lookup-btn');
+  btn.textContent = 'Looking up…'; btn.disabled = true;
+
+  try {
+    const res  = await fetch(`/api/portfolio/${slug}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Portfolio not found.';
+      errEl.classList.add('show');
+      return;
+    }
+
+    const d = data.data;
+    const initials = (d.name||'?').trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const avatarContent = d.photoUrl
+      ? `<img src="${d.photoUrl}" alt="${d.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+      : initials;
+
+    const skillsHtml = (d.skills||[]).map(s=>`<span class="lookup-skill">${s}</span>`).join('');
+    const created = d.createdAt ? new Date(d.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '';
+
+    // Escape user-supplied data before injecting into innerHTML to prevent XSS.
+    // Data comes from DynamoDB via the API — must never be trusted as safe HTML.
+    function esc(s) {
+      if (!s) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;');
+    }
+    resEl.innerHTML = `
+      <div class="lookup-card">
+        <div class="lookup-card-header">
+          <div class="lookup-avatar">${avatarContent}</div>
+          <div>
+            <div class="lookup-name">${esc(d.name) || '—'}</div>
+            <div class="lookup-title">${esc(d.title)}</div>
+          </div>
+        </div>
+        <div class="lookup-meta">
+          ${d.email ? `<span class="lookup-pill">✉ ${esc(d.email)}</span>` : ''}
+          ${created ? `<span class="lookup-pill">📅 ${esc(created)}</span>` : ''}
+          ${d.hasResume ? `<span class="lookup-pill">📄 Resume on S3</span>` : ''}
+          <span class="lookup-pill">📦 DynamoDB ✓</span>
+        </div>
+        ${skillsHtml ? `<div class="lookup-skills">${skillsHtml}</div>` : ''}
+        ${d.summary ? `<p style="font-size:0.8rem;color:rgba(245,241,235,0.65);margin-top:1rem;line-height:1.7">${esc(d.summary)}</p>` : ''}
+        <div class="lookup-actions">
+          <a class="lookup-action primary" href="/portfolio/${esc(d.slug)}" target="_blank">View Portfolio →</a>
+          ${d.hasResume ? `<a class="lookup-action outline" href="/api/resume/${esc(d.slug)}" target="_blank">Get Resume URL 🔐</a>` : ''}
+          <a class="lookup-action outline" href="/api/portfolio/${esc(d.slug)}" target="_blank">Raw JSON</a>
+        </div>
+      </div>`;
+    resEl.classList.add('show');
+
+  } catch (err) {
+    errEl.textContent = 'Network error — is the EC2 server running?';
+    errEl.classList.add('show');
+  } finally {
+    btn.textContent = 'Look Up →'; btn.disabled = false;
+  }
+}
+
+// ── System Status Dashboard ───────────────────────────────────
+// Calls GET /health/deep — returns S3 + DynamoDB status from EC2
+async function checkHealth() {
+  // Set all to loading
+  ['ec2','s3','dynamo'].forEach(id => {
+    const b = $(`badge-${id}`);
+    b.className = 'status-badge loading';
+    $(`label-${id}`).textContent = 'Checking…';
+  });
+  $('last-checked').textContent = 'Checking now…';
+
+  try {
+    const res  = await fetch('/health/deep');
+    const data = await res.json();
+
+    // EC2 (the fact we got a response means EC2 is up)
+    setBadge('ec2', 'ok', 'Operational');
+    if (data.uptime) $('uptime-ec2').textContent = '⏱ Uptime: ' + data.uptime;
+
+    // S3
+    const s3ok = data.checks?.s3 === 'ok';
+    setBadge('s3', s3ok ? 'ok' : 'error', s3ok ? 'Operational' : 'Degraded');
+
+    // DynamoDB
+    const dbOk = data.checks?.dynamodb === 'ok';
+    setBadge('dynamo', dbOk ? 'ok' : 'error', dbOk ? 'Active' : 'Degraded');
+
+    const now = new Date().toLocaleTimeString('en-IN');
+    $('last-checked').textContent = `Last checked: ${now}`;
+
+  } catch (err) {
+    // EC2 itself is unreachable
+    setBadge('ec2',   'error', 'Unreachable');
+    setBadge('s3',    'error', 'Unknown');
+    setBadge('dynamo','error', 'Unknown');
+    $('last-checked').textContent = 'Server unreachable — running locally?';
+  }
+}
+
+function setBadge(id, state, label) {
+  const b = $(`badge-${id}`);
+  b.className = `status-badge ${state}`;
+  $(`label-${id}`).textContent = label;
+}
+
+// Auto-check health on load + every 30 seconds
+checkHealth();
+setInterval(checkHealth, 30000);
+
+</script>
+</body>
+</html>
