@@ -5,10 +5,9 @@
 // and to keep route handlers thin.
 // ──────────────────────────────────────────────────────────────
 
-// EC2_HOST is the public IP or domain of this EC2 instance.
-// Used to construct the absolute resume download link so it works
-// when the portfolio HTML is served directly from S3 (no relative URLs).
-const EC2_HOST = process.env.EC2_HOST || '3.26.39.92';
+// The `host` passed into buildPortfolioHTML() is taken from the incoming
+// HTTP request (req.headers.host) so the resume link always points at the
+// correct server — no IP or domain ever needs to be hardcoded here.
 
 /**
  * Build a self-contained portfolio HTML string.
@@ -24,9 +23,10 @@ const EC2_HOST = process.env.EC2_HOST || '3.26.39.92';
  * @param {string}   [params.photoUrl]   - Public S3 photo URL
  * @param {boolean}  [params.hasResume]  - Whether a resume key exists
  * @param {string}   [params.slug]       - Slug for the resume download link
+ * @param {string}   [params.host]       - Originating request host (req.headers.host)
  * @returns {string} HTML string
  */
-function buildPortfolioHTML({ name, title, email, summary, skills, photoUrl, hasResume, slug }) {
+function buildPortfolioHTML({ name, title, email, summary, skills, photoUrl, hasResume, slug, host }) {
   const initials = name.trim().split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
   const avatarContent = photoUrl
@@ -34,12 +34,12 @@ function buildPortfolioHTML({ name, title, email, summary, skills, photoUrl, has
     : initials;
 
   // Resume button hits the EC2 API to get a fresh pre-signed URL.
-  // Must use an absolute URL (http://EC2_HOST/...) because this HTML
-  // is also uploaded to S3 and served from there — relative paths
-  // would resolve against s3.amazonaws.com and fail.
-  // EC2_HOST comes from the environment variable, not a hardcoded literal.
+  // Must use an absolute URL because this HTML is also uploaded to S3
+  // and served from there — relative paths would resolve against
+  // s3.amazonaws.com and fail. `host` comes from req.headers.host so
+  // the correct server address is always used without any hardcoding.
   const resumeBtn = hasResume
-    ? `<a href="http://${EC2_HOST}/api/resume/${escapeHtml(slug)}"
+    ? `<a href="http://${host}/api/resume/${escapeHtml(slug)}"
           target="_blank"
           style="background:#c9a84c;color:#0d0d0d;padding:0.7rem 1.5rem;border-radius:4px;
                  font-weight:600;text-decoration:none;display:inline-block;margin-top:1rem;">

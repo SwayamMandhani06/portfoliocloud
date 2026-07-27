@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const {
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const { s3Client }     = require('../config/aws');
@@ -176,6 +177,53 @@ async function generatePresignedUrl(s3Key, expiresIn = 3600) {
   }
 }
 
+/**
+ * Delete all S3 objects belonging to a portfolio (photo, resume, HTML).
+ * Called by the admin panel when an admin deletes a portfolio entry.
+ *
+ * @param {string} slug      - Portfolio slug (used to derive the portfolio HTML key)
+ * @param {string} photoKey  - S3 key of the profile photo (may be a full URL — we parse it)
+ * @param {string} resumeKey - S3 key of the private resume PDF
+ * @returns {Promise<void>}
+ */
+async function deletePortfolioFiles(slug, photoKey, resumeKey) {
+  // photoKey stored in DynamoDB may be a full URL like:
+  //   https://bucket.s3.region.amazonaws.com/photos/slug-abc123.jpg
+  // We need just the S3 key (the path portion after the bucket host).
+  function extractKey(urlOrKey) {
+    if (!urlOrKey) return null;
+    try {
+      const u = new URL(urlOrKey);
+      // pathname starts with '/' — remove it
+      return u.pathname.slice(1);
+    } catch {
+      // Already a plain key, not a URL
+      return urlOrKey;
+    }
+  }
+
+  const portfolioHtmlKey = `portfolios/${slug}.html`;
+  const resolvedPhotoKey = extractKey(photoKey);
+
+  // Build the list of objects to delete (filter out nulls)
+  const toDelete = [
+    resolvedPhotoKey  ? { Key: resolvedPhotoKey }  : null,
+    resumeKey         ? { Key: resumeKey }          : null,
+    { Key: portfolioHtmlKey },
+  ].filter(Boolean);
+
+  console.log(`[S3] deletePortfolioFiles — deleting ${toDelete.length} objects for slug: ${slug}`);
+
+  // Delete each key individually (simpler than DeleteObjects + access-control)
+  await Promise.allSettled(
+    toDelete.map(obj =>
+      s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key }))
+        .then(() => console.log(`[S3]   Deleted: ${obj.Key}`))
+        .catch(err => console.warn(`[S3]   Failed to delete ${obj.Key}:`, err.message))
+    )
+  );
+}
+
 // ── Internal helper ───────────────────────────────────────────
 // crypto is imported at the top of the file (not inline per-call)
 // to avoid repeated module resolution overhead.
@@ -189,4 +237,5 @@ module.exports = {
   uploadPortfolioHTML,
   getObjectStream,
   generatePresignedUrl,
+  deletePortfolioFiles,
 };

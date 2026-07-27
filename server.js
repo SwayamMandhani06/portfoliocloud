@@ -20,14 +20,16 @@ if (process.env.NODE_ENV !== 'production') {
   try { require('dotenv').config(); } catch (_) { /* optional in dev */ }
 }
 
-const express = require('express');
-const helmet  = require('helmet');
-const path    = require('path');
+const express  = require('express');
+const helmet   = require('helmet');
+const path     = require('path');
+const session  = require('express-session');
 
 const healthRoutes    = require('./routes/health');
 const uploadRoutes    = require('./routes/upload');
 const portfolioRoutes = require('./routes/portfolio');
 const aiBioRoutes     = require('./routes/aiBio');
+const adminRoutes     = require('./routes/admin');
 
 const app  = express();
 const PORT = process.env.PORT || 80;
@@ -75,11 +77,27 @@ app.set('trust proxy', 1);
 // app.get('/') below is intentionally removed (it was dead code).
 app.use(express.static(path.join(__dirname, 'public')));
 
+// ── Session (required for admin panel) ───────────────────────
+// MemoryStore is the default — fine for a single EC2 instance.
+// For multi-instance deployments behind an ALB, replace with a
+// DynamoDB-backed store (connect-dynamodb) or ElastiCache.
+app.use(session({
+  secret:            process.env.SESSION_SECRET || 'portfoliocloud-secret-2024',
+  resave:            false,          // don't write session if it wasn't changed
+  saveUninitialized: false,          // don't create empty sessions
+  cookie: {
+    httpOnly: true,  // not accessible from client-side JS
+    secure:   false, // true only when behind HTTPS (set to true with ALB + ACM)
+    maxAge:   2 * 60 * 60 * 1000, // 2 hours — admin session expires on inactivity
+  },
+}));
+
 // ── Routes ────────────────────────────────────────────────────
 app.use('/',           healthRoutes);    // GET /health, GET /health/deep
 app.use('/api/upload', uploadRoutes);   // POST /api/upload
 app.use('/',           portfolioRoutes); // GET /portfolio/:slug, /api/portfolio/:slug, /api/resume/:slug
 app.use('/',           aiBioRoutes);    // POST /api/ai-bio
+app.use('/admin',      adminRoutes);    // GET/POST /admin/*, /api/portfolios (admin-protected)
 
 // ── 404 handler ───────────────────────────────────────────────
 app.use((req, res) => {

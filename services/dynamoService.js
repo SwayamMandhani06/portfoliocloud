@@ -14,7 +14,7 @@
 // All command imports at the top level — never inside function bodies.
 // Importing inside a function body re-resolves the module cache on every
 // call and makes the dependency invisible at a glance.
-const { PutCommand, GetCommand, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
+const { PutCommand, GetCommand, UpdateCommand, ScanCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const { dynamoClient } = require('../config/aws');
 
 const TABLE = process.env.DYNAMODB_TABLE || 'PortfolioUsers';
@@ -101,4 +101,45 @@ async function incrementViewCount(slug) {
   }));
 }
 
-module.exports = { savePortfolio, getPortfolioBySlug, incrementViewCount };
+/**
+ * Scan the entire PortfolioUsers table and return all records.
+ * Uses pagination to handle tables larger than DynamoDB's 1 MB page limit.
+ * For the admin dashboard — not exposed on any public route.
+ *
+ * @returns {Promise<Object[]>} Array of all portfolio records
+ */
+async function getAllPortfolios() {
+  const items = [];
+  let lastKey  = undefined;
+
+  do {
+    const params = {
+      TableName: TABLE,
+      // Fetch every attribute including the private resumeKey (admin only)
+      ...(lastKey ? { ExclusiveStartKey: lastKey } : {}),
+    };
+
+    const result = await dynamoClient.send(new ScanCommand(params));
+    if (result.Items) items.push(...result.Items);
+    lastKey = result.LastEvaluatedKey;
+  } while (lastKey);
+
+  console.log(`[DynamoDB] getAllPortfolios — returned ${items.length} records`);
+  return items;
+}
+
+/**
+ * Delete a portfolio record from DynamoDB by slug.
+ *
+ * @param {string} slug - Primary key of the record to delete
+ * @returns {Promise<void>}
+ */
+async function deletePortfolio(slug) {
+  await dynamoClient.send(new DeleteCommand({
+    TableName: TABLE,
+    Key:       { slug },
+  }));
+  console.log(`[DynamoDB] Deleted record for slug: ${slug}`);
+}
+
+module.exports = { savePortfolio, getPortfolioBySlug, incrementViewCount, getAllPortfolios, deletePortfolio };

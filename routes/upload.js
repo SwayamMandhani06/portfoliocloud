@@ -48,12 +48,19 @@ router.post('/', uploadLimiter, uploadFields, validateUpload, async (req, res) =
     }
 
     // ── 3. Generate + upload portfolio HTML (public) ─────────
+    // `host` is derived from the request — see step 5 below for the rationale.
+    // We compute it here (before buildPortfolioHTML) so the resume link
+    // embedded in the HTML always points at the correct server.
+    const host     = req.headers.host || process.env.EC2_HOST || 'localhost';
+    const protocol = req.secure ? 'https' : 'http';
+
     const portfolioHTML = buildPortfolioHTML({
       name, title, email, summary,
       skills:    skillsArr,
       photoUrl:  results.urls.photo,
       hasResume: !!resumeKey,
       slug,
+      host,
     });
 
     results.urls.portfolio = await s3.uploadPortfolioHTML(slug, portfolioHTML);
@@ -75,12 +82,8 @@ router.post('/', uploadLimiter, uploadFields, validateUpload, async (req, res) =
     console.log(`[UPLOAD] DynamoDB record created for slug: ${slug}`);
 
     // ── 5. Return success response ────────────────────────────
+    // `host` and `protocol` are already set in step 3 above.
     // portfolioUrl is an absolute URL so the browser can open it directly.
-    // Using req.headers.host ensures it works whether on port 80, 3000, or
-    // behind a proxy without needing the IP hardcoded here.
-    const host = req.headers.host || process.env.EC2_HOST || 'localhost';
-    const protocol = req.secure ? 'https' : 'http';
-
     res.status(201).json({
       success:      true,
       message:      'Portfolio created successfully.',
